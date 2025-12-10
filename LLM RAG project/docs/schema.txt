@@ -1,0 +1,148 @@
+DATABASE SCHEMA DOCUMENTATION
+
+==================================================
+TABLE: users
+==================================================
+Description: Stores user account information for authentication and authorization
+
+Columns:
+- user_id (INTEGER, PRIMARY KEY): Unique identifier for each user
+- username (VARCHAR(50), UNIQUE, NOT NULL): User's login name
+- email (VARCHAR(100), UNIQUE, NOT NULL): User's email address for notifications
+- created_at (TIMESTAMP, DEFAULT NOW()): Account creation timestamp
+- last_login (TIMESTAMP, NULLABLE): Last successful login time
+- status_code (INTEGER, NOT NULL): User account status (1=Active, 2=Suspended, 3=Deleted, 4=Pending Verification)
+- role (VARCHAR(20), NOT NULL): User role (admin, developer, viewer)
+
+Indexes:
+- idx_users_email ON email
+- idx_users_username ON username
+
+==================================================
+TABLE: documents
+==================================================
+Description: Stores metadata about indexed documentation files
+
+Columns:
+- doc_id (INTEGER, PRIMARY KEY): Unique identifier for each document
+- file_name (VARCHAR(255), NOT NULL): Original filename of the document
+- file_path (VARCHAR(500), NOT NULL): Full path to the document file
+- doc_type (VARCHAR(50), NOT NULL): Type of document (README, HLD, SCHEMA, API_DOC, DESIGN_DOC)
+- indexed_at (TIMESTAMP, DEFAULT NOW()): When the document was indexed
+- last_modified (TIMESTAMP, NOT NULL): Last modification time of the source file
+- chunk_count (INTEGER, NOT NULL): Number of chunks this document was split into
+- status_code (INTEGER, NOT NULL): Document indexing status (1=Indexed, 2=Pending, 3=Failed, 4=Outdated)
+
+Indexes:
+- idx_documents_type ON doc_type
+- idx_documents_status ON status_code
+
+==================================================
+TABLE: chunks
+==================================================
+Description: Stores individual text chunks from documents with their embeddings
+
+Columns:
+- chunk_id (INTEGER, PRIMARY KEY): Unique identifier for each chunk
+- doc_id (INTEGER, FOREIGN KEY -> documents.doc_id): Parent document reference
+- chunk_text (TEXT, NOT NULL): The actual text content of the chunk
+- chunk_index (INTEGER, NOT NULL): Position of this chunk within the parent document
+- start_position (INTEGER, NOT NULL): Character offset where chunk starts in original document
+- end_position (INTEGER, NOT NULL): Character offset where chunk ends in original document
+- embedding_vector (BLOB, NULLABLE): Serialized vector embedding (1536 dimensions)
+- created_at (TIMESTAMP, DEFAULT NOW()): Chunk creation timestamp
+
+Indexes:
+- idx_chunks_doc_id ON doc_id
+- idx_chunks_index ON (doc_id, chunk_index)
+
+==================================================
+TABLE: queries
+==================================================
+Description: Logs user queries for analytics and debugging
+
+Columns:
+- query_id (INTEGER, PRIMARY KEY): Unique identifier for each query
+- user_id (INTEGER, FOREIGN KEY -> users.user_id): User who submitted the query
+- query_text (TEXT, NOT NULL): The natural language question asked
+- retrieved_chunks (TEXT, NOT NULL): JSON array of chunk_ids that were retrieved
+- answer_text (TEXT, NOT NULL): Generated answer from the LLM
+- created_at (TIMESTAMP, DEFAULT NOW()): Query submission time
+- response_time_ms (INTEGER, NOT NULL): Time taken to generate response in milliseconds
+- feedback_score (INTEGER, NULLABLE): User feedback rating (1-5 stars)
+
+Indexes:
+- idx_queries_user_id ON user_id
+- idx_queries_created_at ON created_at
+
+==================================================
+TABLE: api_keys
+==================================================
+Description: Stores API keys for external service integrations
+
+Columns:
+- key_id (INTEGER, PRIMARY KEY): Unique identifier for each API key
+- service_name (VARCHAR(50), NOT NULL): Name of the external service (OPENAI, COHERE, HUGGINGFACE)
+- api_key (VARCHAR(255), NOT NULL, ENCRYPTED): Encrypted API key value
+- status_code (INTEGER, NOT NULL): Key status (1=Active, 2=Expired, 3=Revoked)
+- created_at (TIMESTAMP, DEFAULT NOW()): Key creation timestamp
+- expires_at (TIMESTAMP, NULLABLE): Key expiration date
+- last_used_at (TIMESTAMP, NULLABLE): Last time this key was used
+
+Indexes:
+- idx_api_keys_service ON service_name
+
+==================================================
+TABLE: embeddings_cache
+==================================================
+Description: Caches embeddings to reduce API calls for frequently used text
+
+Columns:
+- cache_id (INTEGER, PRIMARY KEY): Unique identifier for each cache entry
+- text_hash (VARCHAR(64), UNIQUE, NOT NULL): SHA-256 hash of the input text
+- embedding_vector (BLOB, NOT NULL): Serialized vector embedding
+- model_name (VARCHAR(100), NOT NULL): Name of the embedding model used
+- created_at (TIMESTAMP, DEFAULT NOW()): Cache entry creation time
+- access_count (INTEGER, DEFAULT 1): Number of times this cache entry was accessed
+- last_accessed_at (TIMESTAMP, DEFAULT NOW()): Last access timestamp
+
+Indexes:
+- idx_embeddings_cache_hash ON text_hash
+- idx_embeddings_cache_model ON model_name
+
+==================================================
+COMMON STATUS CODES
+==================================================
+
+User Status Codes:
+1 = Active - User account is active and can access the system
+2 = Suspended - Account temporarily suspended due to violations
+3 = Deleted - Account marked for deletion
+4 = Pending Verification - User registered but not verified email
+
+Document Status Codes:
+1 = Indexed - Document successfully indexed and searchable
+2 = Pending - Document queued for indexing
+3 = Failed - Indexing failed due to errors
+4 = Outdated - Source file modified since last indexing
+
+API Key Status Codes:
+1 = Active - Key is valid and can be used
+2 = Expired - Key has passed its expiration date
+3 = Revoked - Key was manually revoked by admin
+
+==================================================
+RELATIONSHIPS
+==================================================
+
+1. users (1) -> (N) queries: One user can submit many queries
+2. documents (1) -> (N) chunks: One document is split into many chunks
+3. queries (N) -> (N) chunks: Many-to-many relationship via retrieved_chunks JSON field
+
+==================================================
+DATA RETENTION POLICIES
+==================================================
+
+- queries table: Retain for 90 days, then archive
+- embeddings_cache: Evict entries not accessed in 30 days
+- chunks: Retain indefinitely unless parent document is deleted

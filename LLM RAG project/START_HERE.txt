@@ -1,0 +1,129 @@
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║   RAG Documentation Q&A System - Windows Quick Start        ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+
+FIRST TIME SETUP (if nothing is installed):
+═══════════════════════════════════════════════════════════════
+
+Step 1: Read WINDOWS_SETUP.md
+   - Complete guide for absolute beginners
+   - Includes Python installation
+   - OpenAI API key setup
+   - Troubleshooting
+
+Step 2: OR use automated setup
+
+   Option A - Automated (Easiest):
+   ────────────────────────────────
+   1. Double-click: SETUP.bat
+   2. Wait for it to complete
+   3. Edit .env file with your API key
+   4. Double-click: RUN.bat
+
+   Option B - Manual:
+   ──────────────────
+   1. Install Python from python.org
+   2. Open Command Prompt in this folder
+   3. Run: python -m venv venv
+   4. Run: venv\Scripts\activate
+   5. Run: pip install -r requirements.txt
+   6. Create .env file with API key
+   7. Run: streamlit run app.py
+
+
+ALREADY SET UP? (Quick Run):
+═══════════════════════════════════════════════════════════════
+
+Just double-click: RUN.bat
+
+OR manually:
+1. Open Command Prompt here
+2. Run: venv\Scripts\activate
+3. Run: streamlit run app.py
+
+
+WHAT YOU NEED:
+═══════════════════════════════════════════════════════════════
+
+✓ Windows PC
+✓ Python 3.8+ installed
+✓ OpenAI API key (get from platform.openai.com)
+✓ Internet connection
+
+
+GETTING OPENAI API KEY:
+═══════════════════════════════════════════════════════════════
+
+1. Go to: https://platform.openai.com/
+2. Sign up / Login
+3. Go to: API Keys section
+4. Click: Create new secret key
+5. Copy the key (starts with sk-proj-...)
+6. Save it in .env file
+
+
+PROJECT FILES:
+═══════════════════════════════════════════════════════════════
+
+WINDOWS_SETUP.md  - Complete beginner guide
+README.md         - Project documentation
+SETUP.bat         - Automated setup (run first)
+RUN.bat           - Run the application (run after setup)
+app.py            - Main application
+requirements.txt  - Dependencies list
+.env              - Your API key (create this)
+docs/             - Sample documentation files
+src/              - Source code
+
+
+TROUBLESHOOTING:
+═══════════════════════════════════════════════════════════════
+
+Problem: Python not found
+Solution: Install Python from python.org
+          Check "Add Python to PATH" during install
+
+Problem: Can't activate venv
+Solution: Open PowerShell as Admin
+          Run: Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+Problem: API key not working
+Solution: Check .env file has correct key
+          Verify key at platform.openai.com/api-keys
+
+Problem: Port already in use
+Solution: Close other Python/Streamlit processes
+          Or use: streamlit run app.py --server.port 8502
+
+
+QUICK COMMANDS (in Command Prompt):
+═══════════════════════════════════════════════════════════════
+
+Check Python:           python --version
+Create venv:            python -m venv venv
+Activate venv:          venv\Scripts\activate
+Install dependencies:   pip install -r requirements.txt
+Run app:                streamlit run app.py
+Stop app:               Ctrl + C
+Deactivate venv:        deactivate
+
+
+NEED HELP?
+═══════════════════════════════════════════════════════════════
+
+1. Read WINDOWS_SETUP.md (complete guide)
+2. Read README.md (project info)
+3. Check error messages carefully
+4. Google the error message
+5. Make sure Python and API key are set up correctly
+
+
+═══════════════════════════════════════════════════════════════
+
+Questions? Start with WINDOWS_SETUP.md - it has everything!
+
+Good luck! 🚀
+
+═══════════════════════════════════════════════════════════════
